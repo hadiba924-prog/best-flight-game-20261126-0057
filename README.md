@@ -1,64 +1,40 @@
 # Cinder Peak Courier
 
-![Best flight game](https://make.fun/badge/best-flight-game-20261126-0057.svg)
-![Rank](https://make.fun/badge/best-flight-game-20261126-0057/hadiba924-prog/best-flight-game-20261126-0057/rank.svg)
-![Reward](https://make.fun/badge/best-flight-game-20261126-0057/hadiba924-prog/best-flight-game-20261126-0057/reward.svg)
+[![make.fun · best-flight-game-20261126-0057](https://make.fun/badge/best-flight-game-20261126-0057.svg)](https://make.fun/bounty/best-flight-game-20261126-0057?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
+[![rank](https://make.fun/badge/best-flight-game-20261126-0057/hadiba924-prog/best-flight-game-20261126-0057/rank.svg)](https://make.fun/bounty/best-flight-game-20261126-0057/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
+[![reward](https://make.fun/badge/best-flight-game-20261126-0057/hadiba924-prog/best-flight-game-20261126-0057/reward.svg)](https://make.fun/bounty/best-flight-game-20261126-0057?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
 
-A complete original 3D flight game that plays fully offline in a desktop browser. You are the island's sunset airmail courier: fly a small prop plane around a volcanic island at dusk, thread glowing rings, hop between three airstrips, or nurse half a tank of fuel through a storm to deliver medicine before dark.
+Cinder Peak Courier is an original 3D flight game that runs fully offline in a desktop browser. You are the island's sunset airmail courier, flying a small prop plane around a volcanic island at dusk, threading rings, landing on short strips, and getting the mail through before the light — and the weather — turns on you.
+
+Built for the make.fun bounty: https://make.fun/bounty/best-flight-game-20261126-0057
 
 ## How to play
 
-Open `game/index.html` in desktop Chrome (or serve `game/` with any static server). No network request is made — every file the game loads sits under `game/`, and all sound is synthesised in WebAudio.
+Open `game/index.html` in desktop Chrome, or serve the `game/` folder with any static server (for example `python3 -m http.server` from inside `game/`). There is no build step and no network request is made at any point; every sound effect is synthesised live with WebAudio, so the game works with the network unplugged. A keyboard is required — the plane is flown entirely from the keys listed below, and a mouse or gamepad is not needed.
 
-Pick one of three sorties on the start screen, then fly:
+## Missions
 
-| Mission | Goal |
-| --- | --- |
-| **Ring Run** | Thread all 8 amber rings around the island against the clock. Smooth banked turns win. |
-| **Island Hop** | Land the mail on Ember Bay, Ash Ridge and Palm South, in order. |
-| **Storm Cargo** | Deliver one crate to Palm South with 55% fuel while storm gusts shove the plane. |
+There are three missions, each with its own timer, scoring and end screen:
+
+- **Ring Run** — thread all 8 amber rings around the island against the clock. Smooth, banked turns beat raw speed; every ring you clip adds time to your score.
+- **Island Hop** — land the mail at Ember Bay, Ash Ridge and Palm South, in that order. Each stop hands you a fresh leg and a new heading to chase.
+- **Storm Cargo** — deliver one crate to Palm South on only 55% fuel while storm gusts shove the plane sideways. Throttle discipline matters more than speed here.
 
 ## Controls
 
-- **↑ / ↓** pitch · **← / →** bank · **A / D** rudder
-- **W / S** throttle up / down · **Shift / Ctrl** full / idle throttle · **Space** airbrake
-- **C** chase / cockpit camera (mouse-drag nudges the chase camera) · **M** mute · **P** pause · **R** restart
+- **Up / Down** — pitch
+- **Left / Right** — bank
+- **A / D** — rudder
+- **W / S** — throttle up / down
+- **Shift / Ctrl** — full / idle throttle
+- **Space** — airbrake
+- **C** — chase / cockpit camera
+- **M** — mute
+- **P** — pause
+- **R** — restart
 
-## What makes a sortie a decision
+## Fuel and damage
 
-- **Fuel** burns with throttle — full power everywhere leaves you gliding.
-- **Damage** grows on hard arrivals and, in the storm, on violent gusts. At 100% the airframe gives up.
-- **Landings read as landings**: slow, level and on the strip, or a crash that bends the plane and costs damage. A gentle touchdown on the wrong strip still counts as a landing — just not the one the mail needed.
-- **Score** rewards rings (+250), landings (+400), delivery (+900) and time bonuses.
+Fuel burns faster the harder you push the throttle, so a flat-out climb across the island costs far more than a gentle cruise. Watch the gauge on long legs: running dry means a dead-stick glide to the nearest strip.
 
-## The island
-
-One coherent low-poly sunset: a beach-ringed island with a smoking volcano (Cinder Peak), a harbour town with lit windows and a lighthouse, three lit airstrips, a low sun over the sea, and clouds drifting pink in the dusk. The courier plane is built from parts — fuselage, wings, tail, spinning propeller, red/green/white navigation lights — and the HUD is lit like real instruments: altitude, airspeed, heading, throttle, fuel, damage, an attitude ball, a mission timer and a target arrow.
-
-## Structure
-
-```
-game/
-  index.html            page, HUD, menu and end screens
-  style.css             sunset HUD / menu / end-screen look
-  vendor/three.min.js   vendored three.js r160 (minified build)
-  src/
-    config.js           tuning, places, missions, palette
-    input.js            keyboard + mouse state
-    world.js            island, sky, sea, town, volcano, runways, rings
-    aircraft.js         plane mesh + arcade flight model
-    hud.js              gauges, attitude ball, messages, screens
-    missions.js         the three sorties, scoring, fuel, damage
-    audio.js            synthesised engine, wind, chimes, thuds
-    render.js           renderer, sunset lighting, chase/cockpit camera
-    shots.js            canned setups for the maker's screenshots (?shot=1..4)
-    main.js             state machine + frame loop
-screenshots/            four real renders of the game's own code
-main.ts                 copies game/ + screenshots/ to the output dir,
-                        writes dossier.json with buildDossier
-vendor/makefun-game.ts  make.fun's dossier library (kit copy, unchanged)
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE). Original game, original names, no copied assets.
+Damage grows on hard arrivals and when storm gusts slam the airframe. At 100% damage the airframe gives up and the flight is over. Every touchdown is judged on descent rate, speed and bank — come in slow, level and gentle for a clean landing, or expect a crash and the repair bill that comes with it.
