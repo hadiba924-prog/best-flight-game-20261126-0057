@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinder Peak Courier — sunset island airmail</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="flightData">
+    <div class="hud-panel"><div class="hud-label">ALTITUDE</div><div><span class="hud-value" id="alt">0</span><span class="hud-unit">FT</span></div></div>
+    <div class="hud-panel"><div class="hud-label">AIRSPEED</div><div><span class="hud-value" id="spd">0</span><span class="hud-unit">KT</span></div></div>
+    <div class="hud-panel"><div class="hud-label">HEADING</div><div><span class="hud-value" id="hdg" style="font-size:22px">090° E</span></div></div>
+  </div>
+  <div id="missionBox" class="hud-panel">
+    <div id="missionName">RING RUN</div>
+    <div id="objText">Fly through all 8 rings in order.</div>
+    <div id="timerRow">TIME <span id="timer">00:00</span></div>
+    <div id="scoreRow">SCORE <span id="score">0</span></div>
+  </div>
+  <div id="gauges">
+    <canvas id="attitude" width="120" height="120" class="hud-panel"></canvas>
+    <div class="hud-panel">
+      <div class="gauge-row"><span class="hud-label">THROTTLE</span><span class="hud-value" id="thrVal">0%</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="thrBar"></div></div>
+      <div class="gauge-row" style="margin-top:8px"><span class="hud-label">FUEL</span><span class="hud-value" id="fuelVal">100%</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="fuelBar"></div></div>
+      <div class="gauge-row" style="margin-top:8px"><span class="hud-label">DAMAGE</span><span class="hud-value" id="dmgVal">0%</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="dmgBar"></div></div>
+    </div>
+  </div>
+  <div id="msg" class="hidden"></div>
+  <div id="warn" class="hidden"></div>
+  <div id="targetArrow" class="hidden"><span id="targetTri">▲</span> <span id="targetDist">0m</span></div>
+  <div id="hudButtons">
+    <button class="hud-btn" id="camBtn">📷 Camera (C)</button>
+    <button class="hud-btn" id="muteBtn">🔊 Sound on</button>
+    <button class="hud-btn" id="restartBtn">↻ Restart (R)</button>
+  </div>
+</div>
+<div id="fpsTag">CINDER PEAK COURIER — plays fully offline</div>
+
+<!-- ============ START SCREEN ============ -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1>CINDER PEAK COURIER</h1>
+    <h2>SUNSET AIRMAIL • VOLCANIC ISLAND • ONE SMALL PLANE</h2>
+    <p class="tagline">The sun is going down over Cinder Peak and the island's mail still has to
+      fly. Thread the rings, hop the airstrips, or nurse half a tank through the storm —
+      then put her down soft before dark.</p>
+    <div class="missions">
+      <div class="mission-card picked" data-mission="rings">
+        <div class="m-tag">RACE THE SUN</div>
+        <h3>Ring Run</h3>
+        <p>Thread all 8 glowing rings around the island. Smooth, banked turns win — every wobble costs seconds.</p>
+      </div>
+      <div class="mission-card" data-mission="hop">
+        <div class="m-tag">THREE LANDINGS</div>
+        <h3>Island Hop</h3>
+        <p>Land the mail on Ember Bay, Ash Ridge and Palm South. Slow, level and on the strip — hard arrivals bend the airframe.</p>
+      </div>
+      <div class="mission-card" data-mission="storm">
+        <div class="m-tag">LOW FUEL · ROUGH AIR</div>
+        <h3>Storm Cargo</h3>
+        <p>One crate of medicine, 55% fuel, and a storm over the south coast. Deliver it to Palm South with fuel to spare.</p>
+      </div>
+    </div>
+    <button class="big-btn" id="flyBtn">✈ &nbsp;FLY THE SORTIE</button>
+    <div class="controls">Click a mission card, then fly. Mouse-drag nudges the camera.
+      <div class="keys-grid">
+        <div><span>Pitch</span><b>↑ / ↓</b></div>
+        <div><span>Bank</span><b>← / →</b></div>
+        <div><span>Rudder</span><b>A / D</b></div>
+        <div><span>Throttle</span><b>W / S &nbsp;·&nbsp; Shift / Ctrl</b></div>
+        <div><span>Airbrake</span><b>Space</b></div>
+        <div><span>Camera / Sound / Pause</span><b>C / M / P</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ END SCREEN ============ -->
+<div id="end" class="overlay hidden">
+  <div class="card">
+    <h1 id="endTitle">SORTIE COMPLETE</h1>
+    <div id="endScore">SCORE 0</div>
+    <div id="endBody"></div>
+    <div class="end-btns">
+      <button class="big-btn" id="againBtn">↻ &nbsp;FLY AGAIN</button>
+      <button class="ghost-btn" id="menuBtn" onclick="document.getElementById('end').classList.add('hidden'); GameLoop.backToMenu();">Choose mission</button>
+    </div>
+    <p class="controls">Tip: gentle landings need speed under 62 kt, a level wing and a slow descent. Rings reward smooth banks, not yanks.</p>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="src/config.js"></script>
+<script src="src/input.js"></script>
+<script src="src/world.js"></script>
+<script src="src/aircraft.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/missions.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
