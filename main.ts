@@ -1,36 +1,50 @@
-// Cinder Peak Courier — main.ts
-// The entry program: copies game/ and screenshots/ from this repository into
-// the output directory and writes dossier.json with buildDossier from
-// vendor/makefun-game.ts. Node 22 standard library only, no network, no build
-// step. Runs twice and writes the same bytes both times.
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)));
-const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR || '/output');
+// Repo root is the directory holding this entrypoint (main.ts lives at the
+// root of the submitted repository, next to game/ and screenshots/).
+const repoRoot = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-const gameDir = join(repoRoot, 'game');
-const shotsDir = join(repoRoot, 'screenshots');
+const GAME_DIR = join(repoRoot, 'game');
+const SCREENSHOTS_DIR = join(repoRoot, 'screenshots');
 
-if (!existsSync(gameDir)) throw new Error('main.ts: game/ is missing from the repository');
-if (!existsSync(shotsDir)) throw new Error('main.ts: screenshots/ is missing from the repository');
+// Empty the output directory WITHOUT ever removing the directory itself.
+// $MAKEFUN_OUTPUT_DIR is a mount point on the grader, so rmSync(outDir)
+// fails with "Device or resource busy". Removing only the children is safe
+// on a mount point and on a plain directory alike. Children are removed in
+// sorted order so the clearing step itself is deterministic.
+function clearOutputDir(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  for (const child of readdirSync(dir).sort()) {
+    rmSync(join(dir, child), { recursive: true, force: true });
+  }
+}
 
-// Start from a clean output directory so a second run writes identical bytes.
-rmSync(outDir, { recursive: true, force: true });
-mkdirSync(outDir, { recursive: true });
+function main(): void {
+  if (!existsSync(GAME_DIR)) {
+    throw new Error(`game/ directory missing from repository root: ${GAME_DIR}`);
+  }
+  if (!existsSync(SCREENSHOTS_DIR)) {
+    throw new Error(`screenshots/ directory missing from repository root: ${SCREENSHOTS_DIR}`);
+  }
 
-// Copy the whole game and the whole screenshot set, files and folders alike.
-cpSync(gameDir, join(outDir, 'game'), { recursive: true });
-cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
+  clearOutputDir(outDir);
 
-// The dossier is built from the copied files, inside the output directory.
-const dossier = buildDossier(outDir, {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  game_max_files: 993,
-  game_max_bytes: 48 * 1024 * 1024,
-  game_path_max_bytes: 1000,
-});
-writeFileSync(join(outDir, 'dossier.json'), dossier);
+  cpSync(GAME_DIR, join(outDir, 'game'), { recursive: true });
+  cpSync(SCREENSHOTS_DIR, join(outDir, 'screenshots'), { recursive: true });
+
+  const dossier = buildDossier(outDir, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    game_max_files: 993,
+    game_max_bytes: 48 * 1024 * 1024,
+    game_path_max_bytes: 1000,
+  });
+
+  writeFileSync(join(outDir, 'dossier.json'), dossier);
+}
+
+main();
